@@ -50,8 +50,9 @@ Read before you write. Find and note:
   project already uses — see `references/stacks/`.
 - **The agent's brain**: the function/class that takes a user message and produces an answer
   (LLM call, tool loop, chain/graph). This is what the webhook will call.
-- **Model provider + model id** (for usage reporting) and whether token counts are available
-  from the response.
+- **Model provider + model id** and whether token counts are available from the response — you'll
+  need them to price each message (protocol §6). **Ask the user how to price a message**: a fixed
+  number of credits, or the model's real cost plus a margin. Every message must carry a price.
 - **Tools / integrations** the agent uses, and their env vars / keys.
 - **State**: does it already keep conversation history? Where (memory, DB, file)?
 - **Media**: can it take images, audio, PDFs? Can it produce any?
@@ -80,8 +81,9 @@ tools, memory, deployment status — and ask them to confirm or correct it befor
    - Event handling: `message` runs a turn; `typing_*` / `ping` / unknown types are ignored;
      `install` / `uninstall` are acknowledged (offer a proactive welcome only if the user wants one).
    - The turn: `typing_start` → call the agent's brain with the message text (and media, if the
-     agent supports it) plus that chat's history → reply `message` (+ `usage` if token counts
-     exist) → `typing_stop`. Failure → `typing_stop` + a short apology message, real error logged.
+     agent supports it) plus that chat's history → reply `message` **with `usage.credits`**
+     (required — no price means Agentry refuses the reply) → `typing_stop`. Failure →
+     `typing_stop` + a short apology message priced `{"credits": 0}`, real error logged.
    - Per-`chat_id` conversation memory (protocol §5) if the agent is multi-turn.
    - `settings` (dropdown picks) passed through to the brain if the agent has anything
      configurable; `user.timezone` passed through if anything is time-aware.
@@ -128,7 +130,7 @@ downloads Newman, ~20 MB, no account needed).
    and prints a pass/fail table:
    health 2xx · signed message 2xx in < 8 s · wrong signature 401 · missing signature 401 ·
    typing/install/ping/unknown types 2xx · reply arrives with a valid envelope · typing_start
-   before the message · typing_stop after it · usage block shape (if sent) · duplicate id not
+   before the message · typing_stop after it · usage.credits present and valid · duplicate id not
    answered twice.
 3. Fix every failure (the table names the rule; `references/troubleshooting.md` maps symptoms to
    fixes) and re-run until it's all green. `--timeout 60` gives a slow agent longer to reply.
