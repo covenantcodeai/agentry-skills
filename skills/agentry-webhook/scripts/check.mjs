@@ -72,16 +72,16 @@ function validate(env, pathChatId) {
   return null;
 }
 
+// Every message must carry usage.credits (protocol §6) — Agentry refuses one without it (422).
 function usageNote(usage, type) {
-  if (usage === undefined) return null;
-  if (type !== 'message') return 'usage sent on a typing event (ignored by Agentry)';
-  const int = (v) => Number.isInteger(v) && v >= 0;
-  if (!usage || typeof usage !== 'object') return 'usage is not an object (ignored → flat rate)';
-  if (typeof usage.model !== 'string' || !usage.model) return 'usage.model missing (ignored → flat rate)';
-  if (!int(usage.input_tokens) || !int(usage.output_tokens)) return 'usage tokens must be non-negative integers (ignored → flat rate)';
-  const parts = (usage.audio_input_tokens ?? 0) + (usage.cached_input_tokens ?? 0);
-  if (parts > usage.input_tokens) return 'audio + cached exceed input_tokens — they are parts of it (ignored → flat rate)';
-  return 'ok';
+  if (type !== 'message') return usage === undefined ? null : 'usage sent on a typing event (ignored by Agentry)';
+  if (usage === undefined) return 'no usage — Agentry refuses this message (422 usage_credits_required)';
+  if (usage && typeof usage === 'object' && usage.credits !== undefined) {
+    return typeof usage.credits === 'number' && Number.isFinite(usage.credits) && usage.credits >= 0
+      ? 'ok'
+      : 'usage.credits must be a number ≥ 0 (Agentry refuses this message)';
+  }
+  return 'usage.credits missing — Agentry refuses this message (422 usage_credits_required)';
 }
 
 const server = createServer((req, res) => {
@@ -242,7 +242,7 @@ if (waitReply) {
     const answers = msgs.filter((e) => !e.in_reply_to || e.in_reply_to === messageId);
     row(answers.length === 1, 'retried message answered once (de-dupe on envelope.id)', answers.length === 1 ? '' : `${answers.length} answers`);
     const u = firstMsg.usageNote;
-    row(u === null ? null : u === 'ok', 'usage block', u === null ? 'not sent (optional — flat per-message rate applies)' : u === 'ok' ? 'valid' : u);
+    row(u === 'ok', 'usage.credits (price)', u === 'ok' ? 'valid' : u || 'missing');
   }
 } else {
   row(null, 'reply round trip', 'skipped (--no-reply) — proven in the console\'s First contact step');

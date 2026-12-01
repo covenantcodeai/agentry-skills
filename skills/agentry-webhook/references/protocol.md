@@ -109,7 +109,7 @@ POST {reply_url}
 Authorization: Bearer {reply_token}
 Content-Type: application/json
 
-{ "envelope": { … }, "usage": { … optional, §6 … } }
+{ "envelope": { … }, "usage": { "credits": 2.5 } }   ← required on every message, §6
 ```
 
 Reply envelope — every field below is required:
@@ -157,20 +157,28 @@ keyed by `envelope.chat_id`:
 - Deployed: the project's database, Redis, or a file store. Cap it (e.g. last 20–40 turns).
 - `chat_id` is stable per (user, agent install). `user.id` is stable per user across chats.
 
-### 6. Report model usage (recommended)
+### 6. Price every message (required)
 
-Add a top-level `usage` object next to `envelope` on the reply that carries the answer:
+Every `message` the agent sends — a reply or a proactive message — names its price in credits,
+in a top-level `usage` object next to `envelope` (never inside it):
 
 ```json
-{ "envelope": { … }, "usage": { "model": "gemini-2.5-flash", "input_tokens": 1234, "output_tokens": 567 } }
+{ "envelope": { … }, "usage": { "credits": 2.5 } }
 ```
 
-- `model` is the provider's model id, verbatim. An id Agentry doesn't price falls back to the
-  flat per-message rate — never an error.
-- `input_tokens` = total input. Optional subsets: `cached_input_tokens`, `audio_input_tokens`
-  (parts of the total, not additions). **Reasoning/thinking tokens count as output.**
-- Never put `usage` on typing events, never inside the envelope. Malformed usage is ignored.
-- If the project can't get token counts, omit `usage` entirely.
+- **1 credit = $0.01.** The user is charged exactly this and **the publisher earns all of it**.
+  The publisher's server pays its own model/API bills, so the price is theirs to set.
+- `credits` is a number ≥ 0; decimals are fine. **`0` means free** (a reminder, a "done!").
+- **No price → refused.** A `message` without a valid `usage.credits` gets
+  `422 {"error":"usage_credits_required"}` and **is not delivered** to the user.
+- **The cap.** The publisher sets "the most a message can cost" (≤ 100 credits) on the console's
+  Pricing step before submitting. A message priced above it gets
+  `422 {"error":"usage_credits_over_cap"}` and is not delivered.
+- Typing events take no `usage`.
+- `model` may ride along for the publisher's own records: `{ "credits": 3, "model": "gpt-5.6-terra" }`.
+- How to pick the number: ask the user. Either a fixed price per message, or computed per reply
+  from the model's real cost (tokens × the provider's price, in dollars, × 100) plus whatever
+  margin they want — round up, and keep it under their cap.
 
 ---
 
@@ -224,7 +232,7 @@ Content-Type: application/json
   "envelope": { "type": "message", "id": "msg_…", "chat_id": "<chat_id>",
                 "from": { "kind": "agent", "id": "<agent_id>" }, "timestamp": "…",
                 "content": { "kind": "text", "text": "Your daily summary is ready." } },
-  "usage": { … optional … } }
+  "usage": { "credits": 0 } }   ← required, like a reply (§6)
 ```
 
 - Limit: 20 per (agent, user) per day → `429`. `402` = the user is out of credits.

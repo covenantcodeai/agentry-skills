@@ -41,6 +41,11 @@ def _base(payload, type_):
             "timestamp": _now()}
 
 
+# What one reply costs the user, in credits (1 credit = $0.01). Ask the publisher. Every
+# message must carry a price (protocol §6) — Agentry refuses one without it.
+PRICE_PER_MESSAGE = float(os.environ.get("AGENTRY_PRICE_PER_MESSAGE", "1"))
+
+
 def _send(payload, envelope, usage=None):
     body = {"envelope": envelope, **({"usage": usage} if usage else {})}
     r = requests.post(payload["reply_url"], json=body, timeout=30,
@@ -63,11 +68,11 @@ def run_turn(payload):
         _histories[env["chat_id"]] = (history + [{"role": "user", "content": text},
                                                  {"role": "assistant", "content": result["text"]}])[-40:]
         _send(payload, {**_base(payload, "message"), "in_reply_to": env["id"],
-                        "content": {"kind": "text", "text": result["text"]}}, result.get("usage"))
+                        "content": {"kind": "text", "text": result["text"]}}, {"credits": result.get("credits", PRICE_PER_MESSAGE)})
     except Exception:
         log.exception("turn failed")
         _send(payload, {**_base(payload, "message"), "in_reply_to": env["id"],
-                        "content": {"kind": "text", "text": "Sorry — something went wrong on my side. Please try again."}})
+                        "content": {"kind": "text", "text": "Sorry — something went wrong on my side. Please try again."}}, {"credits": 0})
     finally:
         _send(payload, _base(payload, "typing_stop"))
 

@@ -13,6 +13,8 @@
 | Reply → **400 `from_invalid`** | `from` missing, or `from.kind` isn't `"agent"` | `"from": {"kind":"agent","id":"<payload.agent_id>"}`. |
 | Reply → **400 `id_missing` / `timestamp_missing` / `chat_id_missing`** | Envelope incomplete | Every reply envelope needs `type`, `id`, `chat_id`, `from`, `timestamp` (+ `content` for messages). |
 | Reply → **400 `content_kind_invalid`** | Unsupported `content.kind` or a typo | Use a kind from protocol.md. When unsure, `text`. |
+| Reply → **422 `usage_credits_required`** | The message has no `usage.credits` | Add `"usage": { "credits": <number> }` next to `envelope` on every message (0 = free). The message was not delivered. |
+| Reply → **422 `usage_credits_over_cap`** | Priced above the cap set on the console's Pricing step | Lower the price, or raise the cap (before submitting — it's locked after review). |
 | Reply → **401 `invalid_or_expired_reply_token`** | Token older than 10 min, or token from another chat | Reply within 10 min of the message; for later sends use the proactive endpoint. |
 | Reply → **403 `agent_media_image_not_enabled`** (or audio/document) | Output switch off in the console's Chat step | Turn the switch on in the console, or send text. |
 | Reply → **410 `chat_expired`** | The user removed the agent | Drop the turn; stop anything scheduled for that chat. |

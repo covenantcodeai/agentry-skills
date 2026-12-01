@@ -54,6 +54,11 @@ def _base(payload: dict, type_: str) -> dict:
     }
 
 
+# What one reply costs the user, in credits (1 credit = $0.01). Ask the publisher. Every
+# message must carry a price (protocol §6) — Agentry refuses one without it.
+PRICE_PER_MESSAGE = float(os.environ.get("AGENTRY_PRICE_PER_MESSAGE", "1"))
+
+
 async def _send(client: httpx.AsyncClient, payload: dict, envelope: dict, usage: dict | None = None) -> None:
     body = {"envelope": envelope, **({"usage": usage} if usage else {})}
     r = await client.post(payload["reply_url"], json=body,
@@ -85,18 +90,19 @@ async def run_turn(payload: dict) -> None:
         await _typing(client, payload, "typing_start")
         try:
             history = _histories.get(chat_id, [])
-            # ⬇ Call the project's real agent here. Return {"text": ..., "usage": {...} | None}
+            # ⬇ Call the project's real agent here. Return {"text": ..., "credits": <number>}
+            # credits = what this reply costs the user (1 credit = $0.01; 0 = free). Required.
             result = await run_agent(text=text, content=content, history=history,
                                      settings=payload.get("settings") or {}, user=payload.get("user") or {}, chat_id=chat_id)
             _histories[chat_id] = (history + [{"role": "user", "content": text},
                                               {"role": "assistant", "content": result["text"]}])[-40:]
             msg = {**_base(payload, "message"), "in_reply_to": env["id"], "content": {"kind": "text", "text": result["text"]}}
-            await _send(client, payload, msg, result.get("usage"))
+            await _send(client, payload, msg, {"credits": result.get("credits", PRICE_PER_MESSAGE)})
         except Exception:
             log.exception("turn failed")
             msg = {**_base(payload, "message"), "in_reply_to": env["id"],
                    "content": {"kind": "text", "text": "Sorry — something went wrong on my side. Please try again."}}
-            await _send(client, payload, msg)
+            await _send(client, payload, msg, {"credits": 0})  # an apology is free, but still priced
         finally:
             await _typing(client, payload, "typing_stop")
 

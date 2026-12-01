@@ -118,6 +118,8 @@ func base(p Payload, typ string) map[string]any {
 	}
 }
 
+// usage is required on every message: {"credits": <number ≥ 0>} (protocol §6). RunAgent returns
+// the price of its reply, e.g. map[string]any{"credits": 1.5}; 0 = free.
 func send(p Payload, env map[string]any, usage map[string]any) {
 	body := map[string]any{"envelope": env}
 	if usage != nil {
@@ -150,7 +152,7 @@ func runTurn(p Payload) {
 	answer, usage, err := RunAgent(text, p)
 	if err != nil {
 		log.Println("agentry turn:", err)
-		answer, usage = "Sorry — something went wrong on my side. Please try again.", nil
+		answer, usage = "Sorry — something went wrong on my side. Please try again.", map[string]any{"credits": 0}
 	}
 	msg := base(p, "message")
 	msg["in_reply_to"] = p.Envelope.ID

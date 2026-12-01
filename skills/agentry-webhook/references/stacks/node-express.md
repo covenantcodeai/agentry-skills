@@ -35,6 +35,10 @@ function firstTime(id) {
 
 const newId = (p) => `${p}_${crypto.randomUUID()}`;
 
+// usage is required on every message: { credits: <number ≥ 0> } (protocol §6). 0 = free.
+// What one reply costs the user, in credits (1 credit = $0.01). Ask the publisher.
+const PRICE_PER_MESSAGE = Number(process.env.AGENTRY_PRICE_PER_MESSAGE ?? 1);
+
 async function send(payload, envelope, usage) {
   const res = await fetch(payload.reply_url, {
     method: 'POST',
@@ -69,17 +73,17 @@ async function runTurn(payload) {
 
     // ⬇ Call the project's real agent here.
     const result = await runAgent({ text, content: env.content, history, settings: payload.settings || {}, user: payload.user, chatId });
-    // runAgent returns { text, usage?: { model, input_tokens, output_tokens } }
+    // runAgent returns { text, credits } — credits = what this reply costs the user (protocol §6)
 
     histories.set(chatId, [...history, { role: 'user', content: text }, { role: 'assistant', content: result.text }].slice(-40));
     await send(
       payload,
       { ...base(payload, 'message'), in_reply_to: env.id, content: { kind: 'text', text: result.text } },
-      result.usage
+      { credits: result.credits ?? PRICE_PER_MESSAGE }
     );
   } catch (err) {
     console.error('[agentry] turn failed', err);
-    await send(payload, { ...base(payload, 'message'), in_reply_to: env.id, content: { kind: 'text', text: 'Sorry — something went wrong on my side. Please try again.' } }).catch(() => {});
+    await send(payload, { ...base(payload, 'message'), in_reply_to: env.id, content: { kind: 'text', text: 'Sorry — something went wrong on my side. Please try again.' } }, { credits: 0 }).catch(() => {});
   } finally {
     clearInterval(keepTyping);
     await typing(payload, 'typing_stop').catch(() => {});

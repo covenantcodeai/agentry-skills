@@ -20,12 +20,22 @@ through these steps; use the names below when telling the user what to press.
    timeout, bad signature) the log shows the failed event, a **Retry** button and a
    **debug prompt** to paste back into the coding agent.
 4. Then: icon & look, highlights, chat settings (dropdowns, photo/voice/PDF switches, welcome
-   message), pricing, access (testers, invite-only), review & submit. The **Review** step shows a
+   message), pricing (**the most a message can cost** — required to submit; a reply priced above
+   it is refused — plus **Measure it**, which sends test messages and shows the price the agent put
+   on each), access (testers, invite-only), review & submit. The **Review** step shows a
    warning when the webhook URL is a tunnel (ngrok, Cloudflare quick tunnel and the like) —
    submitting is still allowed, and the Agentry team decides at review.
 
 After submission the webhook URL and the media switches are **locked while the agent is in
 review, testing or live** — changing the URL later means moving the agent back to draft. That's
 why a tunnel URL is fine for testing but the agent should be deployed before submitting.
+
+**What publishing costs** (if the user asks). Publishers have their own credit wallet in the
+console (1 credit = $0.01, 1,000 free at signup, top-ups on the **Credits** page). A live webhook
+agent costs **500 credits a month**, charged when the admin approves it and then monthly; if it
+can't be paid the agent is paused until they add credits. Each agent gets **2 testers free**,
+then 100 credits a month per extra tester. What users pay for messages (`usage.credits`) goes to
+the publisher as earnings, withdrawable from 1,000 credits, once a month. Testers' messages
+before the agent is live earn nothing.
 
 Console docs for the protocol: https://agentry.covenantcode.tech/docs
