@@ -3,6 +3,6 @@
   "description": "Connect your AI agent to Agentry: webhook setup, Postman testing, tunnel or deployment, signing secret.",
   "version": "1.0.0",
   "author": { "name": "Agentry" },
-  "homepage": "https://agentry.covenantcode.tech",
+  "homepage": "https://publisher.agentry.chat",
   "keywords": ["agentry", "webhook", "agents", "marketplace"]
 }
