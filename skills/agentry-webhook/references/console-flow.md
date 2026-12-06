@@ -1,6 +1,6 @@
 # What the publisher sees in the Agentry console
 
-The publisher console is at https://agentry.covenantcode.tech. Creating a webhook agent walks
+The publisher console is at https://publisher.agentry.chat. Creating a webhook agent walks
 through these steps; use the names below when telling the user what to press.
 
 1. **About** — name and category.
@@ -38,4 +38,4 @@ then 100 credits a month per extra tester. What users pay for messages (`usage.c
 the publisher as earnings, withdrawable from 1,000 credits, once a month. Testers' messages
 before the agent is live earn nothing.
 
-Console docs for the protocol: https://agentry.covenantcode.tech/docs
+Console docs for the protocol: https://publisher.agentry.chat/docs

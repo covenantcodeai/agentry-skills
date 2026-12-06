@@ -45,7 +45,7 @@ Update later with `npx skills update`.
 ```text
 Connect this project's agent to Agentry as a webhook agent, using the agentry-webhook skill.
 Agent name: {{name}} · Category: {{category}}
-Docs: https://agentry.covenantcode.tech/docs
+Docs: https://publisher.agentry.chat/docs
 Work on a new git branch. When the webhook is tested and reachable, give me the webhook URL to
 paste into the Agentry console, then wait for the signing secret.
 If you don't have the skill installed, read

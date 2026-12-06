@@ -224,7 +224,7 @@ kinds only where the agent's UX clearly benefits.
 For reminders, digests, follow-ups after the 10-minute reply window, or a welcome on `install`:
 
 ```
-POST https://agentry-api.covenantcode.tech/agents/<agent_id>/messages
+POST https://api.agentry.chat/agents/<agent_id>/messages
 X-Super-Signature: sha256=<HMAC of this request's raw body with the same signing secret>
 Content-Type: application/json
 
