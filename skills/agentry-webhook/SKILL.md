@@ -7,7 +7,7 @@ description: Connects an existing AI agent codebase to Agentry (the AI agent mar
 
 You are wiring the user's existing agent into **Agentry**: a mobile app where people chat with
 AI agents. Agentry POSTs each user message to a webhook URL on the user's server; the server
-answers `200` fast, then posts the reply back. Your job is to add that webhook to *their* code,
+answers `200` fast, then posts the reply back. Your job is to add that webhook to _their_ code,
 prove it works, and hand them a URL to paste into the Agentry publisher console.
 
 The person you're helping is the **publisher** — the agent's developer. They have the Agentry
@@ -117,7 +117,7 @@ downloads Newman, ~20 MB, no account needed).
 
 1. Start the server locally with a **throwaway test secret**:
    `AGENTRY_WEBHOOK_SECRET=local-test-secret` (set it the way the project loads env — shell
-   export, `.env`, run config). This is *not* the real secret; that comes from the console in
+   export, `.env`, run config). This is _not_ the real secret; that comes from the console in
    Phase 6.
 2. Run, from this skill's directory (`scripts/` sits next to this file):
 
@@ -132,6 +132,7 @@ downloads Newman, ~20 MB, no account needed).
    typing/install/ping/unknown types 2xx · reply arrives with a valid envelope · typing_start
    before the message · typing_stop after it · usage.credits present and valid · duplicate id not
    answered twice.
+
 3. Fix every failure (the table names the rule; `references/troubleshooting.md` maps symptoms to
    fixes) and re-run until it's all green. `--timeout 60` gives a slow agent longer to reply.
 4. Tell the user they can open the same collection in the Postman app (Import →
@@ -156,6 +157,7 @@ node scripts/check.mjs --url https://<their-host>/agentry/webhook --secret <what
 proven in the console's **First contact** step.)
 
 **B. Only local**: offer a tunnel so they can test now. Explain first, then ask permission:
+
 > "Your agent only runs on this computer, so Agentry can't reach it yet. I can install ngrok
 > (free) to give it a public HTTPS link while you test. OK to install it?"
 
@@ -165,6 +167,7 @@ domain** so the URL doesn't change between restarts (the console remembers the U
 `https://<static-domain>/agentry/webhook` (the mock receiver works here — the server is local).
 
 When it's green, tell them clearly:
+
 > "Your agent is reachable at **https://<static-domain>/agentry/webhook**. This link only works
 > while this computer is on and both your server and ngrok are running. It's perfect for testing
 > in the Agentry console. Before you submit the agent for review, deploy it somewhere that's
@@ -178,8 +181,8 @@ When it's green, tell them clearly:
    > Paste it into the Agentry console (Connect step → Webhook URL) and press **Check connection**.
    > When it turns green, the console shows your **signing secret**. Copy it and paste it here.
 2. Then wait, with a final line: **"Waiting for the signing secret from the Agentry console…"**
-   Also offer the private route: *"If you'd rather not paste the secret into this chat, put it in
-   your `.env` as `AGENTRY_WEBHOOK_SECRET=…` yourself and tell me when it's done."*
+   Also offer the private route: _"If you'd rather not paste the secret into this chat, put it in
+   your `.env` as `AGENTRY_WEBHOOK_SECRET=…` yourself and tell me when it's done."_
 3. When the secret arrives (or the user says it's in place):
    - Local: write it to `.env` (never to a tracked file), confirm `.env` is git-ignored.
    - Deployed: tell them exactly where to set it for their host (`references/deploy.md`) or set
